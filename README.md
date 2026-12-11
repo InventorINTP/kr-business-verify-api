@@ -13,6 +13,10 @@
 상태 값: `active` / `suspended` / `closed` / `not_found` / `invalid_format`
 (`invalid_format`은 체크섬 오류로 국세청에 보내지 않음 → 쿼터 절약)
 
+## 라이브
+- 오리진: **https://kr-business-verify-api.onrender.com** (Render 무료 플랜, 오리건)
+- 배포·검증 기록과 남은 준비물(국세청 인증키)은 [LIVE.md](LIVE.md) 참고.
+
 ## 실행
 ```bash
 pip install -r requirements.txt

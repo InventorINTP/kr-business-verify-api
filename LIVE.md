@@ -33,6 +33,21 @@
 3. 마이페이지 → 인증키(일반 인증키, **Decoding** 값) 확인.
 4. Render 대시보드 → 이 서비스 → Environment → `NTS_SERVICE_KEY` 추가 → 저장(자동 재배포).
    같은 화면에서 `RAPIDAPI_PROXY_SECRET` 을 넣으면 RapidAPI 경유 요청만 허용된다(값이 비어 있으면 인증 없이 공개).
+   키를 볼트의 named secret으로 넣어 두면, 값이 노출되지 않은 채 아래처럼 API로도 설정할 수 있다:
+   ```bash
+   curl -X PUT "https://api.render.com/v1/services/srv-dcdukaff3r2c73eknja0/env-vars" \
+     -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
+     -d "[{\"key\":\"NTS_SERVICE_KEY\",\"value\":\"$NTS_SERVICE_KEY\"}]"
+   ```
+
+## 배포 자동화 상태 (2026-12-11 확인)
+
+- 서비스 설정에는 `autoDeployTrigger: On Commit`(main)로 되어 있으나, **push 후 자동 배포가 실제로 걸리지 않았다.**
+  커밋 `87a3321`, `ec7a1ff` 모두 Render API로 수동 트리거(`trigger: api`)해 배포했다.
+- 원인 추정: 새로 만든 레포가 Render의 GitHub App 설치 범위에 들어 있지 않아 webhook이 붙지 않음.
+  해결은 Render 대시보드 Settings → Build → Source 옆 연필(Edit) → `Configure account`에서 이 레포 접근을 허용하거나,
+  Deploy Hook(`https://api.render.com/deploy/srv-dcdukaff3r2c73eknja0?key=…`, Settings에 표시됨)을 CI에서 호출하는 방법.
+- 그때까지는 커밋 후 `POST https://api.render.com/v1/services/srv-dcdukaff3r2c73eknja0/deploys`로 수동 배포하면 된다.
 
 공식 스펙(활용신청 페이지의 Swagger 모델)으로 응답 필드명을 확인했다:
 `b_no, b_stt, b_stt_cd, tax_type, tax_type_cd, end_dt, utcc_yn, tax_type_change_dt, invoice_apply_dt, rbf_tax_type, rbf_tax_type_cd`,

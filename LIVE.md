@@ -61,3 +61,14 @@
 - Render 무료 플랜은 **15분 유휴 시 슬립**, 다음 호출에 20~30초 소요.
 - 캐시는 인메모리(TTL 1800초)이고 인스턴스별이다. 인스턴스를 늘리면 Redis로 교체.
 - 국세청 데이터는 30분 주기 갱신, 신규 개업자는 반영까지 1~2일.
+
+## 갱신 (2026-12-12 확인)
+
+- **`NTS_SERVICE_KEY` 설정 완료 — 실데이터 응답 확인.** `GET /v1/kr/business/status/124-81-00998`
+  (게이트웨이 시크릿 헤더 경유) → `200`, `state=active`, `state_text=계속사업자`,
+  `tax_type=부가가치세 일반과세자`, `evidence_id` 발급. 위 "남은 단계: NTS_SERVICE_KEY"는 처리된 것으로 본다.
+- `POST /v1/kr/business/status/batch` 본문 필드는 **`brns`** (예: `{"brns": ["124-81-00998"]}`).
+  `businessNumbers`로 보내면 `422`가 난다.
+- RapidAPI 상장: <https://rapidapi.com/inventorintp/api/korea-business-verify-api>
+  (`korea-business-verify-api.p.rapidapi.com`) — 게이트웨이가 붙이는 `X-RapidAPI-Proxy-Secret`로 오리진 인증이 통과한다.
+- 복붙 예제: [examples/mcp-n8n.md](examples/mcp-n8n.md)

@@ -1,0 +1,85 @@
+{
+  "name": "Korea suppliers — business status batch (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e4b3f5d6-0001-4d01-9001-000000000031",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://korea-business-verify-api.p.rapidapi.com/v1/kr/business/status/batch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "YOUR_RAPIDAPI_KEY"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "korea-business-verify-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"brns\": [\n    \"124-81-00998\",\n    \"123-45-67890\",\n    \"000-00-00000\"\n  ]\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "e4b3f5d6-0002-4d02-9002-000000000032",
+      "name": "NTS status (batch)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nif (!res || !Array.isArray(res.results)) {\n  return [{ json: { error: res } }];\n}\nreturn res.results.map(function (r) {\n  const needsReview = ['closed', 'suspended', 'not_found', 'invalid_format'].indexOf(r.state) !== -1;\n  return {\n    json: {\n      brn: r.brn,\n      state: r.state,\n      state_text: r.state_text,\n      tax_type: r.tax_type,\n      closed_date: r.closed_date,\n      needs_review: needsReview,\n      evidence_id: (r.evidence && r.evidence.evidence_id) || null,\n      checked_at: (r.evidence && r.evidence.checked_at) || null,\n      cached: (r.evidence && r.evidence.cached) || false\n    }\n  };\n});\n"
+      },
+      "id": "e4b3f5d6-0003-4d03-9003-000000000033",
+      "name": "One row per company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "NTS status (batch)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NTS status (batch)": {
+      "main": [
+        [
+          {
+            "node": "One row per company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "description": "Check up to 100 Korean business numbers in one call and emit one row per company with a needs_review flag and the audit evidence id. Replace YOUR_RAPIDAPI_KEY and the brns array."
+  }
+}

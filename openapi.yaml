@@ -287,5 +287,5 @@ components:
       - type
       title: ValidationError
 servers:
-- url: https://YOUR-RENDER-SERVICE.onrender.com
-  description: Production (교체 필요)
+- url: https://kr-business-verify-api.onrender.com
+  description: Production (Render free plan, oregon)
